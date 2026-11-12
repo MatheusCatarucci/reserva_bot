@@ -18,11 +18,11 @@ class DiscordBot(discord.Client):
         intents = discord.Intents.default()
 
         intents.message_content = True
+        intents.members = True
 
         super().__init__(intents=intents)
 
         self.config = config
-
         self.handler = message_handler
 
     # ==============================================
@@ -55,9 +55,7 @@ class DiscordBot(discord.Client):
         log.info("=" * 45)
 
         log.info("Bot conectado: %s", self.user)
-
         log.info("Provedor: Groq Cloud")
-
         log.info("Modelo: %s", self.config.modelo)
 
         log.info(
@@ -79,7 +77,6 @@ class DiscordBot(discord.Client):
             )
 
         log.info("Sistema inicializado.")
-
         log.info("=" * 45)
 
     async def on_message(self, msg: discord.Message):
@@ -88,6 +85,52 @@ class DiscordBot(discord.Client):
             return
 
         await self.handler.processar(msg)
+
+    # ==============================================
+    # ENTRADA DE MEMBROS
+    # ==============================================
+
+    async def on_member_join(self, membro: discord.Member):
+
+        cargo = discord.utils.get(
+            membro.guild.roles,
+            name="Membro"
+        )
+
+        if cargo is None:
+
+            log.warning(
+                "Cargo 'Membro' não encontrado no servidor %s.",
+                membro.guild.name
+            )
+
+            return
+
+        try:
+
+            await membro.add_roles(
+                cargo,
+                reason="Entrada automática no servidor"
+            )
+
+            log.info(
+                "Cargo Membro atribuído para %s.",
+                membro.name
+            )
+
+        except discord.Forbidden:
+
+            log.error(
+                "Sem permissão para atribuir cargos. "
+                "Verifique a hierarquia de cargos."
+            )
+
+        except discord.HTTPException as erro:
+
+            log.error(
+                "Erro ao atribuir cargo: %s",
+                erro
+            )
 
     # ==============================================
     # RESPOSTAS
@@ -202,7 +245,6 @@ class DiscordBot(discord.Client):
 
 
 class MessageHandlerDivisor:
-
     @staticmethod
     def dividir(texto: str, limite: int = 1900):
 

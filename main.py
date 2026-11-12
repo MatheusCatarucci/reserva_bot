@@ -3,13 +3,13 @@ import logging
 
 from config import Config
 
-from bot.discord_bot import DiscordBot
-from bot.message_handler import MessageHandler
+from backend.bot.discord_bot import DiscordBot
+from backend.bot.message_handler import MessageHandler
 
-from services.groq_client import GroqClient
-from services.context_manager import ContextManager
-from services.history_manager import HistoryManager
-from services.token_limiter import TokenLimiter
+from backend.services.groq_client import GroqClient
+from backend.services.context_manager import ContextManager
+from backend.services.history_manager import HistoryManager
+from backend.services.token_limiter import TokenLimiter
 
 
 # ==============================================
