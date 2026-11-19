@@ -8,7 +8,6 @@ log = logging.getLogger("discordbot")
 
 
 class DiscordBot(discord.Client):
-
     def __init__(
         self,
         config,
