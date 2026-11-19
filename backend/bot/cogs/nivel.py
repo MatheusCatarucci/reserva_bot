@@ -4,6 +4,11 @@ from discord.ext import commands
 import random
 import time
 
+
+def calcular_nivel(xp):
+    return int((xp / 100) ** 0.5)
+
+
 # CLASSE QUE CRIA TABELA E CONEXÃO
 class Niveis(commands.Cog):
     def __init__(self, bot):
@@ -22,7 +27,18 @@ class Niveis(commands.Cog):
         )
         self.conexao.commit()
         self.ultimo = {}
-    
+
+    def get_xp(self, guild_id, user_id):
+        self.cursor.execute(
+            "SELECT xp FROM xp WHERE guild_id=? AND user_id=?",
+            (guild_id, user_id)
+        )
+        linha = self.cursor.fetchone()
+
+        if linha:
+            return linha[0]
+        return 0
+
     @commands.Cog.listener()
     async def on_message(self, msg):
         if msg.author.bot or not msg.guild:
@@ -35,7 +51,9 @@ class Niveis(commands.Cog):
             return
         self.ultimo[chave] = tempo_atual
 
+        antigo = self.get_xp(msg.guild.id, msg.author.id)
         ganho = random.randint(11, 19)
+        novo = antigo + ganho
 
         self.cursor.execute(
             '''
@@ -48,7 +66,11 @@ class Niveis(commands.Cog):
         )
         self.conexao.commit()
 
+        if calcular_nivel(novo) > calcular_nivel(antigo):
+            await msg.channel.send(
+                f"🎉 {msg.author.mention} subiu para o **nível {calcular_nivel(novo)}**!"
+            )
+
 
 async def setup(bot):
-    niveis_instancia = Niveis(bot=bot)
-    await bot.add_cog(niveis_instancia)
+    await bot.add_cog(Niveis(bot))

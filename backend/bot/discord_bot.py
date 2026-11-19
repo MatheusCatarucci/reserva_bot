@@ -1,25 +1,27 @@
+
 import asyncio
 import logging
 import aiohttp
 import discord
 
+from discord.ext import commands
 
 log = logging.getLogger("discordbot")
 
 
-class DiscordBot(discord.Client):
-    def __init__(
-        self,
-        config,
-        message_handler
-    ):
+class DiscordBot(commands.Bot):
+
+    def __init__(self, config, message_handler):
 
         intents = discord.Intents.default()
 
         intents.message_content = True
         intents.members = True
 
-        super().__init__(intents=intents)
+        super().__init__(
+            command_prefix="!",
+            intents=intents
+        )
 
         self.config = config
         self.handler = message_handler
@@ -30,9 +32,17 @@ class DiscordBot(discord.Client):
 
     async def setup_hook(self):
 
+        # Inicializa Groq
         await self.handler.groq.iniciar()
 
         log.info("Cliente Groq inicializado.")
+
+        # Carrega Cogs
+        await self.load_extension(
+            "backend.bot.cogs.nivel"
+        )
+
+        log.info("Cog de níveis carregado.")
 
     async def close(self):
 
@@ -83,6 +93,10 @@ class DiscordBot(discord.Client):
         if msg.author.bot:
             return
 
+        # Processa XP dos Cogs
+        await self.process_commands(msg)
+
+        # Processa mensagens com IA
         await self.handler.processar(msg)
 
     # ==============================================
@@ -208,15 +222,6 @@ class DiscordBot(discord.Client):
                 mention_author=False
             )
 
-        except ValueError as erro:
-
-            log.warning("Erro de validação: %s", erro)
-
-            await msg.reply(
-                f"⚠️ {erro}",
-                mention_author=False
-            )
-
         except aiohttp.ClientConnectionError:
 
             await msg.reply(
@@ -233,9 +238,7 @@ class DiscordBot(discord.Client):
 
         except Exception:
 
-            log.exception(
-                "Erro ao processar mensagem."
-            )
+            log.exception("Erro ao processar mensagem.")
 
             await msg.reply(
                 "⚠️ Ocorreu um erro ao processar sua mensagem.",
@@ -244,6 +247,7 @@ class DiscordBot(discord.Client):
 
 
 class MessageHandlerDivisor:
+
     @staticmethod
     def dividir(texto: str, limite: int = 1900):
 
