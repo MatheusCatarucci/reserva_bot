@@ -1,3 +1,4 @@
+
 from discord.ext import commands
 import sqlite3
 import discord
@@ -101,6 +102,36 @@ class Niveis(commands.Cog):
             )
 
     # ==============================================
+    # COMANDO !XP
+    # ==============================================
+
+    @commands.command(name="xp")
+    @commands.guild_only()
+    async def xp(self, ctx, membro: discord.Member = None):
+
+        membro = membro or ctx.author
+
+        xp = self.get_xp(
+            ctx.guild.id,
+            membro.id
+        )
+
+        embed = discord.Embed(
+            title=f"✨ XP de {membro.display_name}",
+            description=(
+                f"{membro.mention} possui "
+                f"**{xp:,} XP**!"
+            ),
+            color=discord.Color.blue()
+        )
+
+        embed.set_thumbnail(
+            url=membro.display_avatar.url
+        )
+
+        await ctx.send(embed=embed)
+
+    # ==============================================
     # COMANDO !NIVEL
     # ==============================================
 
@@ -163,34 +194,6 @@ class Niveis(commands.Cog):
                 f"({porcentagem}%)"
             ),
             inline=False
-        )
-
-        await ctx.send(embed=embed)
-
-    # ==============================================
-    # COMANDO !XP
-    # ==============================================
-
-    @commands.command(name="xp")
-    @commands.guild_only()
-    async def xp(self, ctx):
-
-        xp = self.get_xp(
-            ctx.guild.id,
-            ctx.author.id
-        )
-
-        embed = discord.Embed(
-            title="✨ Seu XP",
-            description=(
-                f"{ctx.author.mention}, você possui "
-                f"**{xp:,} XP**!"
-            ),
-            color=discord.Color.blue()
-        )
-
-        embed.set_thumbnail(
-            url=ctx.author.display_avatar.url
         )
 
         await ctx.send(embed=embed)
